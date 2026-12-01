@@ -1,11 +1,15 @@
-"""Galleries orchestration."""
+"""The photo workflow: match, crop, index and build every gallery."""
 from __future__ import annotations
 
-from .engine import (
+import re
+from collections import defaultdict
+
+from ng_estrip.core.audit import (
+    csv_write,
+)
+from ng_estrip.core.constants import (
     AD_CAT,
     AD_MIC,
-    BREAKPOINTS_DISPLAY,
-    ComparisonRow,
     DD_CAT,
     EST_CAT,
     EST_MCF,
@@ -13,27 +17,48 @@ from .engine import (
     ROUNDED,
     VALID_EXTENSIONS,
     WGS_CAT,
-    _cleanup_pptx_temp_files,
-    build_circular_transparent_only_pptx,
+)
+from ng_estrip.core.ids import (
+    canonical,
+    safe_name,
+)
+from ng_estrip.core.records import (
+    BREAKPOINTS_DISPLAY,
+    ComparisonRow,
+    category,
+)
+from ng_estrip.galleries.docx_gallery import (
     build_docx_gallery,
+)
+from ng_estrip.galleries.pdf_gallery import (
+    build_native_pdf_gallery,
+)
+from ng_estrip.galleries.pptx_common import (
+    _cleanup_pptx_temp_files,
+)
+from ng_estrip.galleries.pptx_decks import (
+    build_circular_transparent_only_pptx,
     build_dual_only_pptx,
     build_master_pptx,
-    build_native_pdf_gallery,
-    build_ng_mic_info_labeled,
     build_per_isolate_pptx,
     build_raw_only_pptx,
+)
+from ng_estrip.galleries.pptx_infographic import (
+    build_ng_mic_info_labeled,
+)
+from ng_estrip.galleries.pptx_summary import (
     build_thesis_summary_pptx,
-    canonical,
-    category,
-    compose_ng_mic_plate_info_image,
-    csv_write,
-    defaultdict,
+)
+from ng_estrip.imaging.crop import (
     est_crop,
+)
+from ng_estrip.imaging.info_image import (
+    compose_ng_mic_plate_info_image,
+)
+from ng_estrip.io.photo_index import (
     extract_date_key_from_path,
     extract_label_parts,
     parse_isolate_folder_name,
-    re,
-    safe_name,
 )
 
 

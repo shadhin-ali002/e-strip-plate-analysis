@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "E-strip plate analysis (ng-estrip)"
+type: software
+authors:
+  - family-names: "Ali"
+    given-names: "Md. Shadhin"
+version: 1.0.0
+date-released: 2026-12-01
+license: MIT
+repository-code: "https://github.com/shadhin-ali002/e-strip-plate-analysis"
+keywords:
+  - antimicrobial resistance
+  - Neisseria gonorrhoeae
+  - MIC
+  - E-strip
+  - image processing

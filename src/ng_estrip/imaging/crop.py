@@ -1,76 +1,52 @@
-"""Crop and orient routines."""
+"""Dish detection, strip alignment, cropping and labelling."""
 from __future__ import annotations
 
-from .inputs import (
-    dataclass,
-    math,
-    re,
-)
-from .photo_index import (
-    Optional,
-    Path,
-)
+import math
+from dataclasses import dataclass
+from typing import Optional
 
 import numpy as np
-
-from PIL import Image as PILImage, ImageDraw, ImageFont, ImageOps
-
-from scipy import ndimage, optimize, signal
+from PIL import Image as PILImage
+from PIL import ImageDraw, ImageFont, ImageOps
+from scipy import ndimage, optimize
 
 try:
     import cv2
 except ImportError:
     cv2 = None
 
-def safe_name(value):
-    return re.sub(r'[^\w. -]', '_', str(value)).strip('. ') or 'unnamed'
-
-FOLDER_RAW_ALIGNED = "NG_Raw_Images"          # cropped + strip vertical JPG
-
-FOLDER_RAW_WHITE = "NG_Raw_W_Images"          # circular white-bg JPG
-
-FOLDER_RAW_TRANSPARENT = "NG_Raw_N_Images"    # circular transparent PNG
-
-IMAGE_TYPE_RAW_JPG = "Raw_Cropped_Aligned_JPG"
-
-IMAGE_TYPE_CIRCULAR_WHITE_JPG = "Circular_WhiteBG_JPG"
-
-IMAGE_TYPE_CIRCULAR_PNG = "Circular_Transparent_PNG"
-
-@dataclass
-class PlateRecord:
-    image_path: Path
-    isolate: str
-    antibiotic: str
-    mic_value: Optional[str] = None
-    category: str = "Unknown"
-    mcfarland: Optional[str] = None
-    source_folder: str = ""
-    image_type: str = IMAGE_TYPE_RAW_JPG  # one of the three types
+from ng_estrip.core.constants import (
+    FOLDER_RAW_ALIGNED,
+    FOLDER_RAW_TRANSPARENT,
+    FOLDER_RAW_WHITE,
+    IMAGE_TYPE_CIRCULAR_PNG,
+    IMAGE_TYPE_CIRCULAR_WHITE_JPG,
+    IMAGE_TYPE_RAW_JPG,
+)
+from ng_estrip.core.ids import (
+    safe_name,
+)
+from ng_estrip.core.records import (
+    PlateRecord,
+)
 
 _LABEL_CROP_MARGIN = 1.10
-
 _LABEL_GENEROUS_MARGIN = 1.35
-
 _LABEL_ORIENT_MIN_CONF = 1.20
-
 _LABEL_CIRC_R_FACTOR = 0.997
-
 _LABEL_AA_SCALE = 4
-
 _LABEL_FONT_FRAC = 0.028
-
 _LABEL_BOX_PAD = 8
-
 _LABEL_GAP_FRAC = 0.010
-
 _LABEL_PAD_FRAC = 0.018
+
 
 @dataclass(frozen=True)
 class _PlateCircle:
     center_x: float
     center_y: float
     radius: float
+
 
 def _label_detect_circle(image_bgr) -> Optional["_PlateCircle"]:
     height, width = image_bgr.shape[:2]
@@ -110,6 +86,7 @@ def _label_detect_circle(image_bgr) -> Optional["_PlateCircle"]:
         return None
     return _PlateCircle(float(cx), float(cy), float(radius))
 
+
 def _label_crop_square(image_bgr, circle: "_PlateCircle", margin: float):
     height, width = image_bgr.shape[:2]
     pr = circle.radius * margin
@@ -128,6 +105,7 @@ def _label_crop_square(image_bgr, circle: "_PlateCircle", margin: float):
         float(circle.radius),
     )
     return crop, crop_c
+
 
 def _label_find_strip_angle(crop_bgr, circle: "_PlateCircle"):
     gray = cv2.cvtColor(crop_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
@@ -194,6 +172,7 @@ def _label_find_strip_angle(crop_bgr, circle: "_PlateCircle"):
     conf = float(evals[i] / (evals.sum() + 1e-9)) * min(5.0, len(xs) / 2000.0)
     return float(angle), max(conf, 1.5)
 
+
 def _label_rotate_vertical(image_bgr, circle: "_PlateCircle", strip_angle: float):
     pos = 90.0 - strip_angle
     neg = -90.0 - strip_angle
@@ -202,6 +181,7 @@ def _label_rotate_vertical(image_bgr, circle: "_PlateCircle", strip_angle: float
     h, w = image_bgr.shape[:2]
     return cv2.warpAffine(image_bgr, M, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT_101)
 
+
 def _label_get_font(size: int):
     for name in ("arialbd.ttf", "Arial Bold.ttf", "DejaVuSans-Bold.ttf", "arial.ttf", "Arial.ttf", "DejaVuSans.ttf"):
         try:
@@ -209,6 +189,7 @@ def _label_get_font(size: int):
         except (OSError, IOError):
             pass
     return ImageFont.load_default()
+
 
 def _label_square_band(plate_rgb: "PILImage.Image", label_text: str) -> "PILImage.Image":
     w, h = plate_rgb.size
@@ -228,6 +209,7 @@ def _label_square_band(plate_rgb: "PILImage.Image", label_text: str) -> "PILImag
     draw.text((bx + _LABEL_BOX_PAD - bbox[0], by + _LABEL_BOX_PAD - bbox[1]), label_text, font=font, fill=(0, 0, 0))
     return canvas
 
+
 def _label_make_circular_rgba(plate_crop_bgr, circle: "_PlateCircle") -> "PILImage.Image":
     h, w = plate_crop_bgr.shape[:2]
     scale = max(1, int(_LABEL_AA_SCALE))
@@ -242,6 +224,7 @@ def _label_make_circular_rgba(plate_crop_bgr, circle: "_PlateCircle") -> "PILIma
     rgba = cv2.cvtColor(plate_crop_bgr, cv2.COLOR_BGR2RGBA)
     rgba[:, :, 3] = alpha
     return PILImage.fromarray(rgba, mode="RGBA")
+
 
 def _label_circular_labeled(circular: "PILImage.Image", label_text: str) -> "PILImage.Image":
     plate = circular.convert("RGBA")
@@ -262,6 +245,7 @@ def _label_circular_labeled(circular: "PILImage.Image", label_text: str) -> "PIL
     draw.text((bx + _LABEL_BOX_PAD - bbox[0], by + _LABEL_BOX_PAD - bbox[1]), label_text, font=font, fill=(0, 0, 0))
     return canvas
 
+
 def _label_rgba_to_white_rgb(im: "PILImage.Image") -> "PILImage.Image":
     if im.mode == "RGB":
         return im
@@ -269,6 +253,7 @@ def _label_rgba_to_white_rgb(im: "PILImage.Image") -> "PILImage.Image":
     rgba = im.convert("RGBA")
     bg.paste(rgba, mask=rgba.split()[-1])
     return bg
+
 
 def plate_circle(image):
     gray=ImageOps.grayscale(image)
@@ -307,6 +292,7 @@ def plate_circle(image):
     sx=image.width/w; sy=image.height/h
     x,y,r=res.x
     return x*sx,y*sy,r*(sx+sy)/2
+
 
 def est_crop(source, target, key, drug, rounded):
     with PILImage.open(source) as input_image:

@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ng-estrip"
+dynamic = ["version"]
+description = "E-strip plate photo alignment, MIC labelling and galleries for Neisseria gonorrhoeae isolates"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Md. Shadhin Ali" }]
+requires-python = ">=3.11"
+keywords = ["antimicrobial resistance", "Neisseria gonorrhoeae", "MIC", "E-strip", "image processing"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Image Processing",
+]
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "openpyxl",
+    "Pillow>=10.1",
+    "python-pptx",
+    "python-docx",
+    "reportlab",
+    "opencv-python-headless",
+]
+
+[project.scripts]
+ng-estrip = "ng_estrip.cli:main"
+
+[project.urls]
+Repository = "https://github.com/shadhin-ali002/e-strip-plate-analysis"
+
+[tool.setuptools.dynamic]
+version = { attr = "ng_estrip.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["F", "E9", "I"]
