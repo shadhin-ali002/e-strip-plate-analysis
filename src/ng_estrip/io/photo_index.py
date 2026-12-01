@@ -114,7 +114,8 @@ def extract_label_parts(source: Path) -> Tuple[str, Optional[str]]:
         "",
         stem,
     ).strip("_- ")
-    parts = [p for p in re.split(r"[_\-\s]+", stem_work) if p]
+    tokens = list(re.finditer(r"[^_\-\s]+", stem_work))
+    parts = [t.group() for t in tokens]
     isolate = stem_work
     antibiotic: Optional[str] = None
     abx_idx: Optional[int] = None
@@ -136,7 +137,11 @@ def extract_label_parts(source: Path) -> Tuple[str, Optional[str]]:
         # also drop a trailing date if present just after abx was removed
         while len(iso_parts) > 1 and re.fullmatch(r"\d{6,8}", iso_parts[-1]):
             iso_parts.pop()
-        isolate = "_".join(iso_parts) if iso_parts else stem_work
+        # Rejoin with "_", but keep a hyphen that is part of the ID (DEMO-A stays DEMO-A)
+        isolate = "".join(
+            part if i == 0 else ("-" if stem_work[tokens[i - 1].end():tokens[i].start()] == "-" else "_") + part
+            for i, part in enumerate(iso_parts)
+        ) if iso_parts else stem_work
 
     # Parent-folder fallback
     if antibiotic is None:

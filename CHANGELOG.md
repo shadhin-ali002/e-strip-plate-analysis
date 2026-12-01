@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-02
+
+- Fixed: hyphenated isolate IDs in photo file names were read with underscores (`DEMO-B` as `DEMO_B`). A plate in
+  the wrong `IsolateID_...` folder was therefore accepted and labelled with that folder's MIC; it is now reported
+  as a collision and left out. Hyphenated names outside such a folder now match the workbook.
+
 ## 1.0.0 — 2026-12-01
 
 First release.

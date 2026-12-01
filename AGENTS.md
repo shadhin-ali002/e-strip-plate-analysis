@@ -38,16 +38,13 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-Expected: ruff clean and 30 tests pass, one of them an expected failure (about 30 s). CI runs the same on
+Expected: ruff clean and all 30 tests pass (about 30 s). CI runs the same on
 Ubuntu and Windows. Write manual run output outside the repo or to `outputs/` (git-ignored).
 
 ## Rules
 
 - **Do not change results.** Refactors must keep file names, folder names, columns, labels and images identical.
   Changes to matching, alignment or thresholds need the owner's explicit request.
-- **Known bug, awaiting the owner's decision:** hyphenated IDs in file names become underscored
-  (`extract_label_parts`), so the folder/filename check misses misfiled plates. `test_units` pins it with
-  `expectedFailure`; `docs/verification.md` documents it.
 - **Move code, don't rewrite it.** Keep `cli.py` imports lazy so `--help` stays fast.
 - **Never commit real data.** No real isolate IDs, clinical data, lab photos or workbooks. `data/`, `private/`,
   `outputs/` and `.env` are git-ignored. Examples stay fictional (`DEMO-*`) and drawn.

@@ -29,6 +29,8 @@ PHOTOS = [
     ("IsolateID_DEMO-A", "DEMO4_AZM_15012000", 0, (150, 120, 90)),      # folder and filename disagree
     ("Unsorted", "DEMO4_unlabelled", 0, (150, 120, 90)),                # no antibiotic
     ("_NEEDS_REVIEW", "DEMO-C_PG_15012000", 0, (150, 120, 90)),         # ignored folder
+    ("IsolateID_DEMO-A", "DEMO-B_CIP_20012000", 0, (150, 120, 90)),     # disagreement, hyphenated ID, newest date
+    ("Unsorted", "DEMO-C_AZM_15012000", 0, (150, 120, 90)),             # hyphenated ID from the file name alone
 ]
 
 ISOLATES = ["ATCC49226", "DEMO-A", "DEMO-B", "DEMO-C", "DEMO4"]

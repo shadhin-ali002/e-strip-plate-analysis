@@ -20,10 +20,11 @@ Timestamps, random temporary-file names and the run log were left out of the com
 
 ## Known limitations
 
-- **Hyphens in file names.** A hyphenated isolate ID in a *file name* is read with underscores (`DEMO-B` becomes
-  `DEMO_B`). Inside an `IsolateID_...` folder the folder name is used, so the plate still matches, but the check
-  that compares folder and file name cannot detect a plate filed under the wrong isolate. Outside such
-  a folder the plate does not match the workbook. Check these photos by eye.
+- **IDs that look like dates.** In a file name, a separate 6–8 digit group at the end of the ID is taken as a date
+  and dropped (`AB-123456_PG` becomes `AB`). Inside an `IsolateID_...` folder the folder name is used, but the
+  check that compares folder and file name then cannot detect a misfiled plate. Check these photos by eye.
+- **Unknown IDs.** The folder / file-name check needs a workbook that contains the file-name ID. Hyphens and
+  underscores make different IDs; use `--aliases` to reconcile them.
 - **Tilted strips.** The OpenCV route turns only strips that are already close to vertical. In the synthetic set,
   strips up to 5° were aligned and a 40° strip was reported as `strip orientation uncertain`.
 - The agreement matrix on the infographic panels marks E-strip / agar-dilution agreement only.

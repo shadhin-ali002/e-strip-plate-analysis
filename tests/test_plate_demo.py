@@ -47,12 +47,13 @@ class PlateDemo:
             ("DEMO-B", "Penicillin G"): "0.5",
             ("DEMO-B", "Azithromycin"): "4",
             ("DEMO-C", "Ciprofloxacin"): "8",           # DEMO-OLD through the alias file
+            ("DEMO-C", "Azithromycin"): "1",            # no isolate folder, hyphenated file name
             ("ATCC49226", "Penicillin G"): "1",
             ("DEMO-X", "Penicillin G"): "",             # not in the workbook: MIC stays unavailable
         })
 
     def test_three_images_per_plate(self):
-        self.assertEqual(len(self.made()), 21)
+        self.assertEqual(len(self.made()), 24)
         for row in self.made():
             path = self.run_dir / "02_Plate_Photos" / row["Generated image"]
             with Image.open(path) as image:
@@ -67,9 +68,11 @@ class PlateDemo:
     def test_problems_are_reported(self):
         detail = [(r["Status"], r["Detail"].replace("\\", "/")) for r in self.status]
         for status, text in (("collision", "IsolateID_DEMO-A/DEMO4_AZM_15012000.png"),
+                             ("collision", "IsolateID_DEMO-A/DEMO-B_CIP_20012000.png"),
                              ("review", "Unsorted/DEMO4_unlabelled.png"),
                              ("review", "DEMO-X_PG_15012000.png: no matching workbook ID")):
             self.assertTrue(any(s == status and text in d for s, d in detail), text)
+        self.assertFalse(any("DEMO-B_CIP" in r["Source"] for r in self.index))
         self.assertFalse(any("_NEEDS_REVIEW" in r["Source"] for r in self.index))
 
     def test_galleries_open(self):
@@ -78,9 +81,9 @@ class PlateDemo:
                 self.assertGreater(len(Presentation(str(self.photos / f"{name}.pptx")).slides), 3)
         info = self.photos / "NG_MIC_Info_Labeled"
         self.assertEqual(len(list(info.glob("*.pptx"))), 2)
-        self.assertEqual(len(list(info.rglob("*.png"))), 14)
-        self.assertEqual(len(list(self.photos.glob("*/NG_MIC_Plate_Info/*.png"))), 7)
-        self.assertGreaterEqual(len(Document(str(self.photos / "EST_Gallery.docx")).inline_shapes), 7)
+        self.assertEqual(len(list(info.rglob("*.png"))), 16)
+        self.assertEqual(len(list(self.photos.glob("*/NG_MIC_Plate_Info/*.png"))), 8)
+        self.assertGreaterEqual(len(Document(str(self.photos / "EST_Gallery.docx")).inline_shapes), 8)
         self.assertTrue((self.photos / "EST_Gallery.pdf").read_bytes().startswith(b"%PDF"))
 
 

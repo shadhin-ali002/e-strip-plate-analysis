@@ -51,11 +51,11 @@ class PhotoNameTest(unittest.TestCase):
             self.assertEqual(extract_date_key_from_path(Path(name))[0], 20000115)
         self.assertEqual(extract_date_key_from_path(Path("X_PG.png"))[0], 0)
 
-    @unittest.expectedFailure
-    def test_known_limitation_hyphenated_ids_in_file_names(self):
-        # Parsed as DEMO_B today, so file names with hyphenated IDs do not match the workbook by themselves and
-        # skip the folder/filename disagreement check. See docs/verification.md.
-        self.assertEqual(extract_label_parts(Path("DEMO-B_CIP_15012000.png"))[0], "DEMO-B")
+    def test_hyphenated_ids(self):
+        for name, isolate in (("DEMO-B_CIP_15012000.png", "DEMO-B"), ("DEMO-B-CIP.png", "DEMO-B"),
+                              ("AB-12-3_TET_circ.jpg", "AB-12-3"), ("AB 12_TET.jpg", "AB_12"),
+                              ("AB_12_TET.jpg", "AB_12"), ("AB-12_15012000_TET.jpg", "AB-12")):
+            self.assertEqual(extract_label_parts(Path(name))[0], isolate)
 
 
 class WorkbookValueTest(unittest.TestCase):
