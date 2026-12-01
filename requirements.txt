@@ -1,0 +1,9 @@
+numpy
+scipy
+matplotlib
+openpyxl
+Pillow>=10.1
+python-pptx
+python-docx
+reportlab
+opencv-python-headless
